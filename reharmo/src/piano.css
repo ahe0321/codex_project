@@ -1,0 +1,398 @@
+.app .source {
+  gap: 10px;
+}
+.app .source span {
+  margin-left: 5px;
+}
+.app .stage.editing {
+  position: relative;
+  top: auto;
+  z-index: auto;
+}
+.piano {
+  --row: clamp(16px, 1.88vh, 21px);
+  --ruler: 26px;
+  --note-tone: var(--tone);
+  --note-brief: #68b9cd;
+  --note-clash: var(--clash);
+  --note-tension: var(--tension);
+  --note-none: var(--edge);
+  background: var(--roll);
+  border-radius: 12px;
+  box-shadow: 0 1px 4px #38235a10;
+  overflow: hidden;
+}
+.rollTools.row {
+  padding: 9px 13px;
+  gap: 14px;
+  background: var(--bg);
+  border-bottom: 1px solid var(--grid);
+  flex-wrap: wrap;
+}
+.rollTools button {
+  font-size: 14px;
+  min-height: 33px;
+  gap: 5px;
+  padding: 0 9px;
+}
+.rollTools svg {
+  width: 16px;
+  height: 16px;
+}
+.rollTools label {
+  font-size: 13px;
+  color: var(--muted);
+}
+.rollTools select {
+  height: 33px;
+  font-size: 14px;
+  padding: 0 6px;
+}
+.rollTools .toolSet,
+.rollTools .register {
+  background: var(--roll);
+  border: 1px solid var(--line);
+  border-radius: 7px;
+  gap: 2px;
+}
+.toolSet button[aria-pressed='true'] {
+  background: var(--ink);
+  color: var(--bg);
+}
+.register button {
+  padding-inline: 6px;
+}
+.register span {
+  min-width: 70px;
+  text-align: center;
+  font-size: 13px;
+  font-weight: 650;
+  font-variant-numeric: tabular-nums;
+}
+.noteInfo {
+  font-size: 14px;
+  min-width: 75px;
+  justify-content: center;
+  color: var(--muted);
+  margin-left: auto;
+}
+.noteInfo b {
+  font-size: 16px;
+  color: var(--hot);
+}
+.rollTools .delNote:enabled {
+  color: var(--hot);
+}
+.rollBody {
+  display: flex;
+  align-items: flex-start;
+}
+.piano .scroll {
+  flex: 1;
+  min-width: 0;
+  border-radius: 0;
+  overscroll-behavior-x: contain;
+}
+.keys {
+  flex: 0 0 58px;
+  border-right: 1px solid var(--edge);
+  background: var(--grid);
+  user-select: none;
+}
+.keys .pianoKey {
+  position: relative;
+  display: flex;
+  justify-content: end;
+  width: 100%;
+  font-size: 10.5px;
+  line-height: 1;
+  min-height: 0;
+  height: var(--row);
+  padding: 0 6px;
+  border-radius: 0 3px 3px 0;
+  background: #fff;
+  color: #524769;
+  border-bottom: 1px solid #c6bed8;
+  font-weight: 600;
+}
+.keys .pianoKey.black {
+  width: 79%;
+  color: white;
+  background: #44375d;
+  border-bottom: 1px solid #27183d;
+}
+.keys .tonic {
+  color: #ac0c56;
+  font-weight: 800;
+}
+.keys .pianoKey.highlighted,
+.keys .pianoKey:hover:enabled {
+  background: #ffd6e9;
+  color: #9d134c;
+}
+.keys .pianoKey:active:enabled {
+  background: var(--accent);
+  color: white;
+}
+.ruler,
+.rulerLabel {
+  height: var(--ruler);
+  font-size: 12px;
+  color: var(--muted);
+  background: var(--head);
+  font-weight: 650;
+  display: flex;
+  align-items: center;
+  border-bottom: 1px solid var(--grid);
+}
+.ruler {
+  cursor: pointer;
+}
+.rulerLabel {
+  justify-content: center;
+}
+.ruler span {
+  width: var(--bar);
+  flex: none;
+  border-left: 1px solid var(--edge);
+  text-indent: 8px;
+  line-height: var(--ruler);
+}
+.ruler span:first-child {
+  text-indent: 20px;
+  border-left: none;
+}
+.rollSurface {
+  touch-action: none;
+  position: relative;
+  height: calc(var(--rows) * var(--row));
+  cursor: crosshair;
+  outline: none;
+  -webkit-touch-callout: none;
+}
+.rollSurface:after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background-image:
+    linear-gradient(to right, var(--edge) 1px, transparent 1px),
+    linear-gradient(to right, var(--grid) 1px, transparent 1px),
+    linear-gradient(to right, color-mix(in srgb, var(--grid) 55%, transparent) 1px, transparent 1px);
+  background-size:
+    var(--bar) 100%,
+    var(--beat) 100%,
+    var(--cell) 100%;
+}
+.pitchRow {
+  height: var(--row);
+  border-bottom: 1px solid color-mix(in srgb, var(--grid) 60%, transparent);
+}
+.pitchRow.black {
+  background: color-mix(in srgb, var(--grid) 34%, transparent);
+}
+.pitchRow.tonic {
+  border-bottom-color: var(--edge);
+}
+.rollNote,
+.rollGhost {
+  position: absolute;
+  height: var(--row);
+  border-radius: 4px;
+  border: 1px solid transparent;
+  background-clip: padding-box;
+  min-width: 5px;
+  z-index: 1;
+  cursor: grab;
+  box-shadow: inset 0 -2px 0 #28114621;
+}
+.rollGhost {
+  background: #cb379431;
+  pointer-events: none;
+  box-shadow: inset 0 0 0 1px var(--accent);
+}
+.rollNote:hover {
+  filter: brightness(1.13);
+}
+.rollNote.picked {
+  z-index: 2;
+  outline: 2px solid var(--ink);
+  box-shadow: inset 0 0 0 1px var(--roll);
+}
+.rollNote.draft {
+  pointer-events: none;
+  cursor: grabbing;
+}
+.rollNote .grip {
+  width: min(9px, 35%);
+  height: 100%;
+  display: block;
+  position: absolute;
+  right: 0;
+  cursor: ew-resize;
+}
+.rollNote .grip:after {
+  content: '';
+  position: absolute;
+  right: 2px;
+  top: 22%;
+  width: 2px;
+  height: 56%;
+  background: #fff9;
+  border-radius: 2px;
+}
+.rollSurface.pan,
+.rollSurface.pan * {
+  cursor: grab;
+}
+.rollSurface.pan:active,
+.rollSurface.pan:active * {
+  cursor: grabbing;
+}
+.rollSurface.erase,
+.rollSurface.erase * {
+  cursor: crosshair;
+}
+.erase .rollNote:hover {
+  outline: 2px solid var(--clash);
+}
+.piano .cursor {
+  z-index: 3;
+}
+.piano .blocks {
+  height: 51px;
+}
+.piano .block b {
+  font-size: clamp(11px, 24cqw, 18px);
+}
+.piano .block small {
+  margin-top: 3px;
+  font-size: 11px;
+}
+.piano .cuts {
+  height: 35px;
+}
+.rollHelp {
+  padding: 7px 14px;
+  color: var(--muted);
+  font-size: 13px;
+  background: var(--bg);
+  border-top: 1px solid var(--line);
+}
+@media (max-width: 930px) {
+  .rollTools.row {
+    gap: 7px;
+    padding: 7px;
+  }
+  .rollTools button {
+    font-size: 13px;
+    padding-inline: 7px;
+  }
+  .noteInfo {
+    margin-left: 0;
+  }
+}
+@media (max-width: 650px) {
+  .app .source {
+    gap: 6px;
+    padding-right: 0;
+    flex-wrap: wrap;
+  }
+  .app .source button {
+    padding: 0 8px;
+    font-size: 13px;
+    gap: 4px;
+    flex: 1;
+    min-height: 36px;
+  }
+  .app .source button svg {
+    width: 15px;
+    height: 15px;
+  }
+  .app .source span {
+    margin: 0;
+    width: 100%;
+    font-size: 12px;
+  }
+  .piano {
+    --row: 20px;
+  }
+  .keys {
+    flex-basis: 46px;
+  }
+  .rollTools.row {
+    justify-content: space-between;
+    gap: 7px 4px;
+  }
+  .rollTools button,
+  .rollTools label,
+  .rollTools select {
+    font-size: 12px;
+  }
+  .rollTools button {
+    padding: 0 5px;
+    gap: 3px;
+  }
+  .rollTools .register span {
+    min-width: 58px;
+    font-size: 12px;
+  }
+  .rollTools .noteInfo {
+    display: none;
+  }
+  .rollTools label {
+    gap: 4px;
+  }
+  .rollHelp {
+    font-size: 12px;
+    padding-inline: 8px;
+  }
+}
+@media (max-width: 370px) {
+  .app .source button {
+    font-size: 12px;
+    padding-inline: 5px;
+  }
+  .toolSet button svg {
+    display: none;
+  }
+  .rollTools .delNote svg {
+    display: none;
+  }
+}
+
+.piano .scroll {
+  scrollbar-color: var(--edge) var(--bg);
+}
+.rollSurface:focus-visible {
+  outline: 2px solid color-mix(in srgb, var(--accent) 40%, transparent);
+  outline-offset: -2px;
+}
+.rollHelp {
+  display: flex;
+  justify-content: space-between;
+  gap: 8px;
+}
+.rollHelp b {
+  white-space: nowrap;
+  color: var(--hot);
+  margin-left: auto;
+}
+.piano .ruler {
+  overflow: hidden;
+}
+.dark .keys .pianoKey {
+  background: #ede7fa;
+}
+.dark .keys .pianoKey.black {
+  background: #362c4c;
+}
+.dark .keys .pianoKey.highlighted {
+  background: #ffbdde;
+  color: #351136;
+}
+@media (max-width: 650px) {
+  .rollHelp {
+    flex-wrap: wrap;
+  }
+}

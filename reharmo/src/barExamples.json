@@ -1,0 +1,41 @@
+{
+  "format": "rihamo-bar-presets",
+  "version": 1,
+  "presets": [
+    {
+      "name": "팝 후렴",
+      "bars": [
+        {
+          "programs": [73, 25, 34, 16],
+          "volumes": [0.85, 0.58, 0.64, 0.69],
+          "patterns": ["arpWave", "octave", "sixteen"]
+        },
+        {
+          "programs": [73, 25, 34, 16],
+          "volumes": [0.85, 0.63, 0.6, 0.66],
+          "patterns": ["strumPop", "fifth", "pop"]
+        }
+      ]
+    },
+    {
+      "name": "브러시 스윙",
+      "bars": [
+        {
+          "programs": [65, 4, 32, 40],
+          "volumes": [0.77, 0.46, 0.56, 0.5],
+          "patterns": ["sync", "walking", "swing"]
+        }
+      ]
+    },
+    {
+      "name": "피아노 발라드",
+      "bars": [
+        {
+          "programs": [40, 0, 32, 40],
+          "volumes": [0.8, 0.46, 0.5, 0.38],
+          "patterns": ["broken", "half", "ballad"]
+        }
+      ]
+    }
+  ]
+}
