@@ -31,7 +31,35 @@ jobs:
           cache: npm
           cache-dependency-path: reharmo/package-lock.json
       - run: npm ci
-      - run: npm test
+      - name: Run unit tests
+        id: unit
+        shell: bash
+        env:
+          NO_COLOR: '1'
+        run: |
+          set -o pipefail
+          mkdir -p test-results
+          npm test -- --test-reporter=spec 2>&1 | tee test-results/unit.log
+      - name: Save failed unit test log
+        if: failure() && steps.unit.outcome == 'failure'
+        id: unit_report
+        uses: actions/upload-artifact@v4
+        with:
+          name: reharmo-unit-failures-${{ github.run_attempt }}
+          path: reharmo/test-results/unit.log
+          retention-days: 14
+      - name: Summarize failed unit tests
+        if: failure() && steps.unit.outcome == 'failure'
+        env:
+          REPORT: ${{ steps.unit_report.outputs.artifact-url }}
+        run: |
+          {
+            echo '### 단위 테스트 실패'
+            echo '~~~text'
+            sed -n '/^✖ failing tests:/,$p' test-results/unit.log | grep -E '^(test at |✖ |  [A-Za-z]*Error)' || true
+            echo '~~~'
+            if [[ -n "$REPORT" ]]; then echo "[단위 테스트 오류 로그 다운로드]($REPORT)"; fi
+          } >> "$GITHUB_STEP_SUMMARY"
       - run: npm run build
       - uses: actions/upload-artifact@v4
         with:
@@ -88,7 +116,25 @@ jobs:
           name: reharmo
           path: reharmo/dist
       - name: Test the Pages artifact
-        run: python scripts/browser_tests.py --shard ${{ matrix.shard }} --shards ${{ strategy.job-total }}
+        id: tests
+        shell: bash
+        run: |
+          set -o pipefail
+          mkdir -p test-results
+          python -u scripts/browser_tests.py --shard ${{ matrix.shard }} --shards ${{ strategy.job-total }} 2>&1 | tee test-results/runner.log
+      - name: Save failed browser screenshots and logs
+        if: failure() && steps.tests.outcome == 'failure'
+        id: browser_report
+        uses: actions/upload-artifact@v4
+        with:
+          name: reharmo-chromium-${{ matrix.shard }}-failures-${{ github.run_attempt }}
+          path: reharmo/test-results/
+          retention-days: 14
+      - name: Link browser diagnostics
+        if: failure() && steps.browser_report.outcome == 'success'
+        env:
+          REPORT: ${{ steps.browser_report.outputs.artifact-url }}
+        run: echo "[Chromium ${{ matrix.shard }} 실패 화면과 로그 다운로드]($REPORT)" >> "$GITHUB_STEP_SUMMARY"
 
   publish:
     needs: [build, browser]

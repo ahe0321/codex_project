@@ -1,15 +1,14 @@
 """Check the four-part mixer, Web Audio levels, history, backup and MIDI reimport."""
 import json
 import os
-import shutil
 import subprocess
 from pathlib import Path
 from tempfile import TemporaryDirectory
-from playwright.sync_api import sync_playwright, expect
+from playwright.sync_api import expect
+from support import test_browser
 
 url = os.environ.get("APP_URL", "http://localhost:3000/")
-with sync_playwright() as p, TemporaryDirectory() as tmp:
-    browser = p.chromium.launch(executable_path=shutil.which("chromium"))
+with test_browser() as browser, TemporaryDirectory() as tmp:
     page = browser.new_page(viewport={"width":1366, "height":920})
     page.set_default_timeout(6500)
     errors = []
@@ -132,4 +131,3 @@ with sync_playwright() as p, TemporaryDirectory() as tmp:
         }"""),(w,instruments[0].bounding_box())
     assert not errors,errors
     print("PASS: four-part per-bar mixer, grouped undo, independent resets, save, CC7 and programs, gain transitions, MIDI reimport and widths")
-    browser.close()

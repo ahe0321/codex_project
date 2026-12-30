@@ -14,6 +14,16 @@
 - [배포된 커밋](https://ahe0321.github.io/codex_project/reharmo/revision.txt)과 소스 브랜치의 커밋을 비교할 수 있습니다. 캐시 때문에 잠시 이전 버전이 보일 수 있습니다.
 - 워크플로 파일을 수정해도 배포됩니다. 다른 브랜치에 올린 변경 사항은 `feat/reharmo`에 반영된 뒤 배포됩니다.
 
+### 실패한 기능과 화면 확인
+
+1. [배포 기록](https://github.com/ahe0321/codex_project/actions?query=branch%3Afeat%2Freharmo)에서 실패한 실행을 열고 **Summary**를 확인합니다. 브라우저 검사에는 기능명, 테스트 파일, 종료 코드와 저장된 화면 수가 표시됩니다. 단위 검사에는 실패한 항목과 코드 위치가 표시됩니다.
+2. 요약의 다운로드 링크 또는 **Artifacts**에서 해당 그룹의 진단 파일을 받습니다. GitHub 로그인이 필요합니다. 파일은 14일간 보관하며 Pages에 포함하지 않습니다.
+   - `reharmo-chromium-그룹번호-failures-시도번호`에는 그룹 실행 기록인 `runner.log`와 실패한 테스트별 폴더가 있습니다. 예를 들어 피아노 롤 오류는 `piano/error.log`에서 확인하고, 함께 저장된 `page-1.png` 등을 열어 당시 화면을 봅니다. 오류 로그에 파이썬 예외와 호출 경로, 확인 가능한 브라우저 콘솔 메시지와 페이지 오류가 들어갑니다.
+   - `reharmo-unit-failures-시도번호`의 `unit.log`에는 단위 테스트 전체 출력과 실패 세부 정보가 들어갑니다. 단위 테스트에는 화면이 없습니다.
+3. 브라우저가 시작되기 전 실패하거나 이미 닫혔거나 응답하지 않으면 화면 없이 로그만 남을 수 있습니다. 설치 실패 등 검사 시작 전 문제는 해당 작업의 단계별 로그를 확인합니다.
+
+로컬에서 `python3 scripts/browser_tests.py`로 실행한 실패 기록은 `test-results/`에 남습니다. 화면을 저장하는 새 검사는 기존 테스트처럼 `from support import test_browser`와 `with test_browser() as browser:`를 사용합니다. 기능명은 `scripts/browser_tests.py`의 `FEATURES`에 추가합니다. 공개 저장소이므로 검사에는 예제 데이터만 사용하세요.
+
 ## 빠른 시작
 
 Node.js 22.12 이상을 권장합니다. 저장소를 내려받은 뒤 `reharmo` 폴더에서 다음 명령을 실행하세요.

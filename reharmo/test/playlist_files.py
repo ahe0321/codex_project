@@ -3,9 +3,9 @@ import copy
 import json
 import os
 from pathlib import Path
-import shutil
 import tempfile
-from playwright.sync_api import sync_playwright, expect
+from playwright.sync_api import expect
+from support import test_browser
 
 key = 'rihamo.pairPlaylists.v1'
 bars = json.loads(Path('src/barExamples.json').read_text())['presets']
@@ -20,8 +20,7 @@ lists = [
 ]
 errors = []
 
-with sync_playwright() as pw, tempfile.TemporaryDirectory() as folder:
-    browser = pw.chromium.launch(executable_path=shutil.which('chromium'))
+with test_browser() as browser, tempfile.TemporaryDirectory() as folder:
 
     def fresh(width):
         p = browser.new_page(viewport={'width': width, 'height': 910}, has_touch=True)
@@ -141,5 +140,4 @@ with sync_playwright() as pw, tempfile.TemporaryDirectory() as folder:
     expect(field('저장한 비교 목록')).to_have_value('후렴 편곡 후보 (2)')
     expect(page.locator('dialog ol strong')).to_have_text([p['name'] for p in reverse['pairs']])
     assert saved() == expected and not errors, errors
-    browser.close()
     print('PASS: full/partial playlist downloads, mobile import, rotation, conflicts, validation and reload')

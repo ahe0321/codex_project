@@ -1,15 +1,14 @@
 """Combined melody and arrangement preview, controller, library and atomic history."""
 import json
 import os
-import shutil
 from pathlib import Path
-from playwright.sync_api import sync_playwright, expect
+from playwright.sync_api import expect
+from support import test_browser
 
 saved = json.loads(Path('src/barExamples.json').read_text())['presets'][:2]
 saved[0]['name'], saved[1]['name'] = '내 후렴', '내 스윙'
 
-with sync_playwright() as pw:
-    browser = pw.chromium.launch(executable_path=shutil.which('chromium'))
+with test_browser() as browser:
     page = browser.new_page(viewport={'width': 1366, 'height': 940}, has_touch=True)
     page.set_default_timeout(8000)
     errors = []
@@ -115,5 +114,4 @@ with sync_playwright() as pw:
             assert song['barMix'][index][str(t)]=={'program':bar['programs'][t],'volume':bar['volumes'][t]}
         assert song['barPatterns'][index]==dict(zip(('chord','bass','drums'),bar['patterns']))
     assert not errors, errors
-    browser.close()
     print('PASS: pair editor, saved presets, live rotation, wrap, cancel, mobile, gaps, atomic apply/undo/redo and save')

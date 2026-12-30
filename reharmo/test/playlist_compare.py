@@ -1,10 +1,10 @@
 """Play whole saved lists in sequence, including repeated names at a list boundary."""
 import json
 import os
-import shutil
 from pathlib import Path
 
-from playwright.sync_api import expect, sync_playwright
+from playwright.sync_api import expect
+from support import test_browser
 
 key = 'rihamo.pairPlaylists.v1'
 pop, swing, ballad = json.loads(Path('src/barExamples.json').read_text())['presets']
@@ -17,8 +17,7 @@ lists = [
     {'name': '제외할 목록', 'pairs': [b, a]},
 ]
 
-with sync_playwright() as pw:
-    browser = pw.chromium.launch(executable_path=shutil.which('chromium'))
+with test_browser() as browser:
     page = browser.new_page(viewport={'width': 1366, 'height': 910}, has_touch=True)
     page.set_default_timeout(10000)
     errors = []
@@ -137,5 +136,4 @@ with sync_playwright() as pw:
         expect(page.locator('.rollNote')).to_have_count(count * 4)
     assert page.evaluate('k=>JSON.parse(localStorage.getItem(k))', key) == lists
     assert not errors, errors
-    browser.close()
     print('PASS: multiple playlists, boundaries, same-name snapshots, clock, wrap, restart, mobile gaps, apply, undo')

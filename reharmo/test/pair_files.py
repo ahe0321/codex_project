@@ -3,9 +3,9 @@ import copy
 import json
 import os
 from pathlib import Path
-import shutil
 import tempfile
-from playwright.sync_api import sync_playwright, expect
+from playwright.sync_api import expect
+from support import test_browser
 
 key = 'rihamo.pairPresets.v1'
 source = json.loads(Path('src/barExamples.json').read_text())['presets'][0]
@@ -13,8 +13,7 @@ source['name'] = '두 마디 반주'
 source['bars'][1]['volumes'][0] = .36
 errors = []
 
-with sync_playwright() as pw, tempfile.TemporaryDirectory() as folder:
-    browser = pw.chromium.launch(executable_path=shutil.which('chromium'))
+with test_browser() as browser, tempfile.TemporaryDirectory() as folder:
 
     def fresh(width):
         page = browser.new_page(viewport={'width':width, 'height':900}, has_touch=True)
@@ -127,5 +126,4 @@ with sync_playwright() as pw, tempfile.TemporaryDirectory() as folder:
     button('실행 취소').tap()
     expect(page.locator('.barDots')).to_have_count(0)
     assert saved()==expected and not errors,errors
-    browser.close()
     print('PASS: isolated profiles, full and selective files, duplicates, rename, invalid rows, mobile, playback and undo')

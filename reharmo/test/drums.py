@@ -1,14 +1,13 @@
 """Run with the built app and Playwright Chromium."""
 import os
 from pathlib import Path
-import shutil
 import subprocess
 from tempfile import TemporaryDirectory
-from playwright.sync_api import sync_playwright, expect
+from playwright.sync_api import expect
+from support import test_browser
 
 url = os.environ.get("APP_URL", "http://localhost:3000/")
-with sync_playwright() as p, TemporaryDirectory() as tmp:
-    browser = p.chromium.launch(executable_path=shutil.which("chromium"))
+with test_browser() as browser, TemporaryDirectory() as tmp:
     page = browser.new_page(viewport={"width": 1366, "height": 900})
     page.set_default_timeout(5000)
     errors = []
@@ -116,4 +115,3 @@ with sync_playwright() as p, TemporaryDirectory() as tmp:
         assert page.evaluate("document.body.scrollWidth<=innerWidth")
     assert not errors,errors
     print("PASS: all kit signals, previews, clock, live mute, kit and groove changes, history, save, MIDI, widths")
-    browser.close()

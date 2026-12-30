@@ -1,10 +1,9 @@
 """Automatic preset audition on one Web Audio transport and non-destructive melody generation."""
 import os
-import shutil
-from playwright.sync_api import sync_playwright, expect
+from playwright.sync_api import expect
+from support import test_browser
 
-with sync_playwright() as pw:
-    browser = pw.chromium.launch(executable_path=shutil.which('chromium'))
+with test_browser() as browser:
     page = browser.new_page(viewport={'width':1366,'height':920})
     page.set_default_timeout(7000)
     errors=[]
@@ -116,5 +115,4 @@ with sync_playwright() as pw:
     saved=page.evaluate("JSON.parse(localStorage.getItem('rihamo.phrases.v1'))[0].s")
     assert {int(n['t']//4) for n in saved['notes']}=={1,3}
     assert not errors, errors
-    browser.close()
     print('PASS: auto order, audio continuity, wrap, apply/undo, melodic preview, editing and sparse selection')

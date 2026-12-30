@@ -2,12 +2,11 @@
 import json
 import os
 from pathlib import Path
-import shutil
 from tempfile import TemporaryDirectory
-from playwright.sync_api import sync_playwright, expect
+from playwright.sync_api import expect
+from support import test_browser
 
-with sync_playwright() as p, TemporaryDirectory() as tmp:
-    browser = p.chromium.launch(executable_path=shutil.which("chromium"))
+with test_browser() as browser, TemporaryDirectory() as tmp:
     page = browser.new_page(viewport={"width":1366,"height":900})
     page.set_default_timeout(5000)
     errors = []
@@ -123,4 +122,3 @@ with sync_playwright() as p, TemporaryDirectory() as tmp:
     expect(btn('8마디 반주')).to_have_attribute("aria-pressed","true")
     assert not errors,errors
     print("PASS: independent measures, inheritance, reset, audition, split, undo/redo, save, backup, live switching and mobile")
-    browser.close()

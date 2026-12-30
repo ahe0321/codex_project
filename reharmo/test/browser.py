@@ -1,10 +1,10 @@
 """Run with the built app served on port 3000 and Python Playwright installed."""
-from playwright.sync_api import sync_playwright, expect
+from playwright.sync_api import expect
+from support import test_browser
 from pathlib import Path
 from tempfile import TemporaryDirectory
-import os,shutil
-with sync_playwright() as p, TemporaryDirectory() as tmp:
- browser=p.chromium.launch(executable_path=shutil.which('chromium'))
+import os
+with test_browser() as browser, TemporaryDirectory() as tmp:
  page=browser.new_page(viewport={'width':1366,'height':940})
  page.set_default_timeout(3500)
  errors=[]
@@ -110,4 +110,3 @@ with sync_playwright() as p, TemporaryDirectory() as tmp:
  expect(page.get_by_role('button',name='MIDI 저장')).to_be_visible()
  assert not errors,errors
  print('PASS: playback, preview, apply, editing, undo, reharmonization, modulation, save, MIDI and backup round-trips, responsive widths')
- browser.close()

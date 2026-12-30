@@ -1,15 +1,14 @@
 """Run with Chromium and the built app served on port 3000."""
 import json
 import os
-import shutil
 import subprocess
 from pathlib import Path
 from tempfile import TemporaryDirectory
-from playwright.sync_api import sync_playwright, expect
+from playwright.sync_api import expect
+from support import test_browser
 
 url = os.environ.get("APP_URL", "http://localhost:3000/")
-with sync_playwright() as p, TemporaryDirectory() as tmp:
-    browser = p.chromium.launch(executable_path=shutil.which("chromium"))
+with test_browser() as browser, TemporaryDirectory() as tmp:
     page = browser.new_page(viewport={"width": 1366, "height": 900})
     page.set_default_timeout(4500)
     errors = []
@@ -104,4 +103,3 @@ with sync_playwright() as p, TemporaryDirectory() as tmp:
     assert json.loads(subprocess.check_output(["node","--input-type=module","-e",script,str(path)]))==[73,48,38]
     assert not errors,errors
     print("PASS: signal, instrument audition, live switching, undo/redo, restore, preview, piano roll and MIDI")
-    browser.close()

@@ -1,10 +1,9 @@
 """Verify ordered bar settings in Chromium, including overlaps and touch."""
 import os
-import shutil
-from playwright.sync_api import sync_playwright, expect
+from playwright.sync_api import expect
+from support import test_browser
 
-with sync_playwright() as p:
-    browser = p.chromium.launch(executable_path=shutil.which("chromium"))
+with test_browser() as browser:
     page = browser.new_page(viewport={"width":1366, "height":930}, has_touch=True)
     page.set_default_timeout(5000)
     errors = []
@@ -116,4 +115,3 @@ with sync_playwright() as p:
     assert [settings(i) for i in (7,8)] == [changed,second]
     assert not errors,errors
     print("PASS: sequence, overflow, overlap, playback, undo/redo, disjoint targets, shortcuts, save, touch")
-    browser.close()

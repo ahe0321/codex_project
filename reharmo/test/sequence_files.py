@@ -3,10 +3,10 @@ import copy
 import json
 import os
 from pathlib import Path
-import shutil
 import tempfile
 
-from playwright.sync_api import sync_playwright, expect
+from playwright.sync_api import expect
+from support import test_browser
 
 key = 'rihamo.playlistSequences.v1'
 pop, swing, ballad = json.loads(Path('src/barExamples.json').read_text())['presets']
@@ -18,8 +18,7 @@ long = {'name': '후렴 후보', 'pairs': [c, a, dict(b, name='브리지')]}
 source = [{'name': '리듬부터', 'lists': [short, long]}, {'name': '후렴부터', 'lists': [long, short]}]
 errors = []
 
-with sync_playwright() as pw, tempfile.TemporaryDirectory() as folder:
-    browser = pw.chromium.launch(executable_path=shutil.which('chromium'))
+with test_browser() as browser, tempfile.TemporaryDirectory() as folder:
 
     def fresh(width):
         p = browser.new_page(viewport={'width': width, 'height': 920}, has_touch=True)
@@ -141,5 +140,4 @@ with sync_playwright() as pw, tempfile.TemporaryDirectory() as folder:
     expect(field('저장한 이어 듣기 프리셋')).to_have_value('리듬부터 (2)')
     expect(page.locator('dialog ol strong')).to_have_text(['후렴 후보', '리듬 비교'])
     assert saved() == expected and not errors, errors
-    browser.close()
     print('PASS: sequence files, selective transfer, empty mobile profile, playback, validation, conflicts and reload')

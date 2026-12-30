@@ -2,16 +2,15 @@
 import json
 import os
 from pathlib import Path
-import shutil
 import tempfile
 
-from playwright.sync_api import expect, sync_playwright
+from playwright.sync_api import expect
+from support import test_browser
 
 url = os.environ.get("APP_URL", "http://localhost:3000/")
 errors = []
 
-with sync_playwright() as p, tempfile.TemporaryDirectory() as directory:
-    browser = p.chromium.launch(executable_path=shutil.which("chromium"))
+with test_browser() as browser, tempfile.TemporaryDirectory() as directory:
 
     def fresh(width):
         tab = browser.new_page(viewport={"width": width, "height": 920}, has_touch=True)
@@ -123,5 +122,4 @@ with sync_playwright() as p, tempfile.TemporaryDirectory() as directory:
     expect(field("드럼 패턴")).to_have_value("shuffle")
     expect(field("멜로디 악기")).to_have_value("")
     assert not errors, errors
-    browser.close()
     print("PASS: preset downloads, isolated mobile import, duplicates, errors and selective paste")

@@ -1,10 +1,9 @@
 """Selective per-cell, per-track and per-field paste across all clipboard modes."""
 import os
-import shutil
-from playwright.sync_api import sync_playwright, expect
+from playwright.sync_api import expect
+from support import test_browser
 
-with sync_playwright() as p:
-    browser = p.chromium.launch(executable_path=shutil.which("chromium"))
+with test_browser() as browser:
     page = browser.new_page(viewport={"width":1366, "height":930}, has_touch=True)
     page.set_default_timeout(6000)
     errors = []
@@ -144,4 +143,3 @@ with sync_playwright() as p:
     assert settings(2) == default
     assert not errors,errors
     print("PASS: selective paste, empty guard, bulk toggles, shortcuts, playback, undo, save and touch")
-    browser.close()

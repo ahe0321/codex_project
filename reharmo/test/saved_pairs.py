@@ -2,14 +2,13 @@
 import json
 import os
 from pathlib import Path
-import shutil
-from playwright.sync_api import sync_playwright, expect
+from playwright.sync_api import expect
+from support import test_browser
 
 key = 'rihamo.pairPresets.v1'
 bars = json.loads(Path('src/barExamples.json').read_text())['presets'][0]['bars']
 source = {'name': '나의 두 마디', 'bars': bars}
-with sync_playwright() as pw:
-    browser = pw.chromium.launch(executable_path=shutil.which('chromium'))
+with test_browser() as browser:
     page = browser.new_page(viewport={'width': 1366, 'height': 930}, has_touch=True)
     page.set_default_timeout(7500)
     errors = []
@@ -130,4 +129,3 @@ with sync_playwright() as pw:
     expect(page.locator('.barDots')).to_have_count(3)
     assert not errors, errors
     print('PASS: snapshot during comparison, independent library, cross-song playback, apply, undo, mobile and deletion')
-    browser.close()

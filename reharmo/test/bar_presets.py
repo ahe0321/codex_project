@@ -2,14 +2,13 @@
 import json
 import os
 from pathlib import Path
-import shutil
 import tempfile
-from playwright.sync_api import sync_playwright, expect
+from playwright.sync_api import expect
+from support import test_browser
 
 url = os.environ.get("APP_URL", "http://localhost:3000/")
 errors = []
-with sync_playwright() as p, tempfile.TemporaryDirectory() as tmp:
-    browser = p.chromium.launch(executable_path=shutil.which("chromium"))
+with test_browser() as browser, tempfile.TemporaryDirectory() as tmp:
 
     def fresh(width):
         tab = browser.new_page(viewport={"width": width, "height": 930}, has_touch=True)
@@ -158,5 +157,4 @@ with sync_playwright() as p, tempfile.TemporaryDirectory() as tmp:
     modal("삭제").tap()
     assert saved() == [] and values(4) == second
     assert not errors, errors
-    browser.close()
     print("PASS: song transfer, resolved defaults, gaps, partial repeat, undo, filter, live playback, import, mobile and confirmations")

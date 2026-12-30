@@ -1,10 +1,10 @@
 """Saved pairs can rotate on their own without the source bar library."""
 import json
 import os
-import shutil
 from pathlib import Path
 
-from playwright.sync_api import expect, sync_playwright
+from playwright.sync_api import expect
+from support import test_browser
 
 arrangements = json.loads(Path('src/barExamples.json').read_text())['presets']
 saved = [
@@ -12,8 +12,7 @@ saved = [
     for name, style, preset in zip(('후렴', '스윙', '엔딩'), ('pop', 'swing', 'ballad'), arrangements)
 ]
 
-with sync_playwright() as pw:
-    browser = pw.chromium.launch(executable_path=shutil.which('chromium'))
+with test_browser() as browser:
     page = browser.new_page(viewport={'width': 1366, 'height': 940}, has_touch=True)
     page.set_default_timeout(8000)
     errors = []
@@ -114,5 +113,4 @@ with sync_playwright() as pw:
         expect(page.locator('.rollNote')).to_have_count(bars * 6)
     assert page.evaluate("JSON.parse(localStorage.getItem('rihamo.pairPresets.v1'))") == saved
     assert not errors, errors
-    browser.close()
     print('PASS: saved pair selection, loop order, wrap, stop, restart, cancel, mobile, gaps and undo')

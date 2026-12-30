@@ -1,10 +1,9 @@
 """Verify continuous A/B playback in Chromium, including a switch at the loop seam."""
 import os
-import shutil
-from playwright.sync_api import sync_playwright, expect
+from playwright.sync_api import expect
+from support import test_browser
 
-with sync_playwright() as pw:
-    browser = pw.chromium.launch(executable_path=shutil.which("chromium"))
+with test_browser() as browser:
     page = browser.new_page(viewport={"width": 1366, "height": 940}, has_touch=True)
     page.set_default_timeout(6500)
     errors = []
@@ -153,5 +152,4 @@ with sync_playwright() as pw:
     for n in [4,6]:
         expect(button(f"{n}마디 반주")).to_have_attribute("aria-pressed","true")
     assert not errors, errors
-    browser.close()
     print("PASS: phase, loop seam, channel volume, A/B, preset length, filters, apply, mobile, gaps and Escape")
