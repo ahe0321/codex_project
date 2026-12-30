@@ -2,6 +2,17 @@
 
 한국어로 새로 구현한 브라우저 기반 리하모니제이션 도구입니다. [참고 앱](https://reharmo.meenawav.workers.dev/)의 화면 구성과 조작 방식을 참고했습니다. 공식 번역판은 아닙니다. 캐릭터, 로고, 연습용 멜로디와 추천 계산식은 새로 만들었습니다.
 
+## GitHub Pages 자동 배포
+
+[리하모 실행하기](https://ahe0321.github.io/codex_project/reharmo/) · [배포 기록](https://github.com/ahe0321/codex_project/actions?query=branch%3Afeat%2Freharmo)
+
+`feat/reharmo` 브랜치에서 `reharmo/` 아래의 변경 사항을 커밋하고 `git push origin feat/reharmo`로 올리면 [GitHub Actions](../.github/workflows/reharmo-pages.yml)가 자동 실행됩니다. GitHub 웹에서 이 브랜치에 직접 커밋해도 동일합니다.
+
+- Node.js 24로 의존성을 설치하고 단위 테스트와 빌드를 실행합니다. 이 단계에서 실패하면 기존 사이트가 유지됩니다.
+- 성공하면 `gh-pages`의 `reharmo/`에 빌드 결과를 올립니다. 저장소 루트의 이동 페이지와 다른 경로는 유지됩니다. 생성된 파일은 직접 편집하지 마세요.
+- [배포된 커밋](https://ahe0321.github.io/codex_project/reharmo/revision.txt)과 소스 브랜치의 커밋을 비교할 수 있습니다. 캐시 때문에 잠시 이전 버전이 보일 수 있습니다.
+- 워크플로 파일을 수정해도 배포됩니다. 다른 브랜치에 올린 변경 사항은 `feat/reharmo`에 반영된 뒤 배포됩니다.
+
 ## 빠른 시작
 
 Node.js 22.12 이상을 권장합니다. 저장소를 내려받은 뒤 `reharmo` 폴더에서 다음 명령을 실행하세요.

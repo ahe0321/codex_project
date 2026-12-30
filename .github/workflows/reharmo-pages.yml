@@ -62,9 +62,9 @@ jobs:
         run: |
           set -euo pipefail
           test -s "$SITE/index.html"
-          git fetch --no-tags --depth=1 origin refs/heads/feat/reharmo
-          if [[ "$(git rev-parse FETCH_HEAD:reharmo)" != "$(gh api "repos/$GITHUB_REPOSITORY/git/trees/$GITHUB_SHA" --jq '.tree[] | select(.path=="reharmo") | .sha')" ]]; then
-            echo "A newer commit is already on the source branch."
+          git fetch --no-tags --depth=1 origin "$GITHUB_SHA" refs/heads/feat/reharmo:refs/remotes/origin/feat/reharmo
+          if ! git diff --quiet "$GITHUB_SHA" origin/feat/reharmo -- reharmo .github/workflows/reharmo-pages.yml; then
+            echo "A newer Reharmo revision is queued."
             exit 0
           fi
           mkdir -p reharmo
@@ -77,15 +77,23 @@ jobs:
             git commit -m "Deploy Reharmo from $GITHUB_SHA"
             git push origin HEAD:gh-pages
           fi
-          # GITHUB_TOKEN pushes don't trigger a branch-based Pages build.
-          gh api --method POST "repos/$GITHUB_REPOSITORY/pages/builds"
           revision=$(git rev-parse HEAD)
           for attempt in {1..45}; do
-            status=$(gh api "repos/$GITHUB_REPOSITORY/pages/builds/latest" --jq 'select(.commit=="'"$revision"'") | .status')
-            case "$status" in
-              built) echo 'https://ahe0321.github.io/codex_project/reharmo/' >> "$GITHUB_STEP_SUMMARY"; exit 0 ;;
-              errored) echo "::error::GitHub Pages build failed"; exit 1 ;;
-            esac
+            info=$(gh api "repos/$GITHUB_REPOSITORY/pages/builds/latest" --jq '[.commit, .status] | @tsv')
+            read -r commit status <<< "$info"
+            if [[ "$commit" == "$revision" ]]; then
+              case "$status" in
+                built)
+                  echo 'https://ahe0321.github.io/codex_project/reharmo/' >> "$GITHUB_STEP_SUMMARY"
+                  exit 0 ;;
+                errored)
+                  echo "::error::GitHub Pages build failed"
+                  exit 1 ;;
+              esac
+            elif [[ "$attempt" == 4 ]]; then
+              # Request a build only if Pages did not start one for the bot push.
+              gh api --method POST "repos/$GITHUB_REPOSITORY/pages/builds"
+            fi
             sleep 8
           done
           echo "::error::Timed out waiting for GitHub Pages"
