@@ -8,8 +8,9 @@
 
 `feat/reharmo` 브랜치에서 `reharmo/` 아래의 변경 사항을 커밋하고 `git push origin feat/reharmo`로 올리면 [GitHub Actions](../.github/workflows/reharmo-pages.yml)가 자동 실행됩니다. GitHub 웹에서 이 브랜치에 직접 커밋해도 동일합니다.
 
-- Node.js 24로 의존성을 설치하고 단위 테스트와 빌드를 실행합니다. 이 단계에서 실패하면 기존 사이트가 유지됩니다.
-- 성공하면 `gh-pages`의 `reharmo/`에 빌드 결과를 올립니다. 저장소 루트의 이동 페이지와 다른 경로는 유지됩니다. 생성된 파일은 직접 편집하지 마세요.
+- Node.js 24로 의존성을 설치하고 단위 테스트와 빌드를 실행합니다. 빌드한 파일을 네 그룹의 Chromium 작업에서 나눠 검사합니다. 각 그룹은 현재 7개씩 실행하며 한 테스트가 실패해도 나머지 결과를 확인할 수 있습니다.
+- 단위 테스트 78개와 브라우저 테스트 28개가 모두 통과해야 배포합니다. 실패하거나 취소된 작업이 있으면 기존 사이트가 유지됩니다. `test/*.py`가 28개 미만이어도 실패하며 새 테스트 파일은 자동으로 포함됩니다.
+- 성공하면 검사한 빌드 파일을 그대로 `gh-pages`의 `reharmo/`에 올립니다. 저장소 루트의 이동 페이지와 다른 경로는 유지됩니다. 생성된 파일은 직접 편집하지 마세요.
 - [배포된 커밋](https://ahe0321.github.io/codex_project/reharmo/revision.txt)과 소스 브랜치의 커밋을 비교할 수 있습니다. 캐시 때문에 잠시 이전 버전이 보일 수 있습니다.
 - 워크플로 파일을 수정해도 배포됩니다. 다른 브랜치에 올린 변경 사항은 `feat/reharmo`에 반영된 뒤 배포됩니다.
 
@@ -265,21 +266,16 @@ npm run dev
 
 ## 개발 및 검증
 
-Node.js 24와 Chromium에서 검증했습니다. 의존성을 설치한 뒤 앱 폴더에서 단위 테스트와 빌드를 실행하고 테스트용 서버를 시작합니다.
+Node.js 24와 Chromium에서 검증했습니다. 의존성을 설치한 뒤 앱 폴더에서 단위 테스트와 빌드를 실행합니다. 브라우저 검사는 Python 가상 환경에서 Playwright와 Chromium을 설치한 뒤 진행합니다.
 
 ```sh
 npm test
 npm run build
-python3 -m http.server 3000 --bind 127.0.0.1 --directory dist
-```
-
-별도 터미널에서 같은 폴더를 열고 Python 가상 환경에 Playwright와 Chromium을 설치합니다. 마지막 명령은 모든 브라우저 테스트를 순서대로 실행하며 첫 실패에서 멈춥니다.
-
-```sh
-python3 -m pip install playwright
+python3 -m pip install playwright==1.62.0
 python3 -m playwright install chromium
-export APP_URL=http://127.0.0.1:3000/
-for script in test/*.py; do python3 "$script" || break; done
+python3 scripts/browser_tests.py
 ```
 
-포트를 바꾸면 `APP_URL`도 변경하세요. 개별 검사는 `python3 test/browser.py`로 기본 편집과 MIDI 입출력, `python3 test/playlist_compare.py`로 여러 목록 이어 듣기와 정지, `python3 test/sequence_files.py`로 이어 듣기 프리셋 파일 이동을 확인할 수 있습니다.
+검사 스크립트가 `dist/`용 임시 로컬 서버를 시작하고 검사 후 종료합니다. 특정 그룹만 다시 확인하려면 `python3 scripts/browser_tests.py --shard 1 --shards 4`처럼 그룹 번호를 지정합니다.
+
+테스트 파일 하나만 직접 실행하려면 별도 터미널에서 `python3 -m http.server 3000 --bind 127.0.0.1 --directory dist`를 실행하세요. 포트를 바꾸면 `APP_URL`도 변경하세요. 개별 검사는 `python3 test/browser.py`로 기본 편집과 MIDI 입출력, `python3 test/playlist_compare.py`로 여러 목록 이어 듣기와 정지, `python3 test/sequence_files.py`로 이어 듣기 프리셋 파일 이동을 확인할 수 있습니다.
