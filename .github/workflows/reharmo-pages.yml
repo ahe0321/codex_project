@@ -78,6 +78,9 @@ jobs:
           with sync_playwright() as pw:
               binary = Path(os.environ["RUNNER_TEMP"]) / "browser-bin" / "chromium"
               binary.symlink_to(pw.chromium.executable_path)
+              browser = pw.chromium.launch(executable_path=str(binary))
+              print(f"Chromium {browser.version}")
+              browser.close()
           PY
           echo "$RUNNER_TEMP/browser-bin" >> "$GITHUB_PATH"
       - uses: actions/download-artifact@v4
