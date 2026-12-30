@@ -1,0 +1,92 @@
+name: Deploy Reharmo to GitHub Pages
+
+on:
+  push:
+    branches: [feat/reharmo]
+    paths:
+      - 'reharmo/**'
+      - '.github/workflows/reharmo-pages.yml'
+
+permissions:
+  contents: read
+
+concurrency:
+  group: reharmo-pages
+  cancel-in-progress: false
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    defaults:
+      run:
+        working-directory: reharmo
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: npm
+          cache-dependency-path: reharmo/package-lock.json
+      - run: npm ci
+      - run: npm test
+      - run: npm run build
+      - uses: actions/upload-artifact@v4
+        with:
+          name: reharmo
+          path: reharmo/dist/
+          if-no-files-found: error
+          retention-days: 1
+
+  publish:
+    needs: build
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      contents: write
+      pages: write
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: gh-pages
+      - uses: actions/download-artifact@v4
+        with:
+          name: reharmo
+          path: ${{ runner.temp }}/site
+      - name: Update only the Reharmo site
+        env:
+          SITE: ${{ runner.temp }}/site
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          test -s "$SITE/index.html"
+          git fetch --no-tags --depth=1 origin refs/heads/feat/reharmo
+          if [[ "$(git rev-parse FETCH_HEAD:reharmo)" != "$(gh api "repos/$GITHUB_REPOSITORY/git/trees/$GITHUB_SHA" --jq '.tree[] | select(.path=="reharmo") | .sha')" ]]; then
+            echo "A newer commit is already on the source branch."
+            exit 0
+          fi
+          mkdir -p reharmo
+          cp -R "$SITE/." reharmo/
+          echo "$GITHUB_SHA" > reharmo/revision.txt
+          git add -A -- reharmo
+          if ! git diff --cached --quiet; then
+            git config user.name 'github-actions[bot]'
+            git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+            git commit -m "Deploy Reharmo from $GITHUB_SHA"
+            git push origin HEAD:gh-pages
+          fi
+          # GITHUB_TOKEN pushes don't trigger a branch-based Pages build.
+          gh api --method POST "repos/$GITHUB_REPOSITORY/pages/builds"
+          revision=$(git rev-parse HEAD)
+          for attempt in {1..45}; do
+            status=$(gh api "repos/$GITHUB_REPOSITORY/pages/builds/latest" --jq 'select(.commit=="'"$revision"'") | .status')
+            case "$status" in
+              built) echo 'https://ahe0321.github.io/codex_project/reharmo/' >> "$GITHUB_STEP_SUMMARY"; exit 0 ;;
+              errored) echo "::error::GitHub Pages build failed"; exit 1 ;;
+            esac
+            sleep 8
+          done
+          echo "::error::Timed out waiting for GitHub Pages"
+          exit 1
