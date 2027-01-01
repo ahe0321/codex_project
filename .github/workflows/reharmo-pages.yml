@@ -136,6 +136,32 @@ jobs:
           REPORT: ${{ steps.browser_report.outputs.artifact-url }}
         run: echo "[Chromium ${{ matrix.shard }} 실패 화면과 로그 다운로드]($REPORT)" >> "$GITHUB_STEP_SUMMARY"
 
+  report-failures:
+    name: Report failed tests
+    needs: [build, browser]
+    if: ${{ !cancelled() && (needs.build.result == 'failure' || needs.browser.result == 'failure') }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      actions: read
+      issues: write
+      contents: write # Store only test screenshots on the diagnostics branch.
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+          sparse-checkout: reharmo/scripts
+      - name: Collect failure reports from this attempt
+        uses: actions/download-artifact@v4
+        continue-on-error: true # Report failed test steps even when their upload failed.
+        with:
+          pattern: reharmo-*-failures-${{ github.run_attempt }}
+          path: ${{ runner.temp }}/diagnostics
+      - name: Open or update the test failure issue
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: python3 reharmo/scripts/failure_issue.py "$RUNNER_TEMP/diagnostics"
+
   publish:
     needs: [build, browser]
     runs-on: ubuntu-latest
