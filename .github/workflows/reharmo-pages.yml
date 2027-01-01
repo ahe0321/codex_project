@@ -166,6 +166,8 @@ jobs:
     needs: [build, browser]
     runs-on: ubuntu-latest
     timeout-minutes: 10
+    outputs:
+      deployed_sha: ${{ steps.deploy.outputs.deployed_sha }}
     permissions:
       contents: write
       pages: write
@@ -178,6 +180,7 @@ jobs:
           name: reharmo
           path: ${{ runner.temp }}/site
       - name: Update only the Reharmo site
+        id: deploy
         env:
           SITE: ${{ runner.temp }}/site
           GH_TOKEN: ${{ github.token }}
@@ -206,6 +209,7 @@ jobs:
             if [[ "$commit" == "$revision" ]]; then
               case "$status" in
                 built)
+                  echo "deployed_sha=$GITHUB_SHA" >> "$GITHUB_OUTPUT"
                   echo 'https://ahe0321.github.io/codex_project/reharmo/' >> "$GITHUB_STEP_SUMMARY"
                   exit 0 ;;
                 errored)
@@ -220,3 +224,23 @@ jobs:
           done
           echo "::error::Timed out waiting for GitHub Pages"
           exit 1
+
+  resolve-failures:
+    name: Resolve test issues after deployment
+    needs: [build, browser, publish]
+    if: ${{ success() && needs.publish.outputs.deployed_sha == github.sha }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      contents: read
+      issues: write
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+          sparse-checkout: reharmo/scripts
+      - name: Comment on and close recovered test issues
+        env:
+          GH_TOKEN: ${{ github.token }}
+          DEPLOYED_SHA: ${{ needs.publish.outputs.deployed_sha }}
+        run: python3 reharmo/scripts/resolve_issues.py
